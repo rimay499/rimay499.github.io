@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>RimayWasi - Traductor Vintage</title>
+  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Playfair+Display&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      margin: 0;
+      padding: 40px 20px;
+      font-family: 'Special Elite', monospace;
+      background: #f4ede1 url('https://www.transparenttextures.com/patterns/pw-maze-white.png') repeat;
+      color: #4b3b2b;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .main-flex {
+      display: flex;
+      gap: 40px;
+      max-width: 1100px;
+      width: 100%;
+      justify-content: center;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .container, .comentarios {
+      background: #fff8e7;
+      border: 5px double #a67c00;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(166, 124, 0, 0.3), inset 0 0 15px #fdf6e3;
+      padding: 35px 30px;
+      min-width: 350px;
+      max-width: 430px;
+      width: 100%;
+      position: relative;
+    }
+    h1, h2 {
+      font-family: 'Playfair Display', serif;
+      color: #a67c00;
+      margin: 0 0 20px 0;
+      text-shadow: 1px 1px 0 #fdf6e3, 2px 2px 2px #6b4e00;
+      letter-spacing: 2px;
+      text-align: center;
+    }
+    h1 { font-size: 2.8rem; }
+    h2 { font-size: 2.2rem; margin-top: 0; }
+    .decorative-line {
+      width: 80px;
+      height: 4px;
+      background: linear-gradient(90deg, #a67c00, #fdf6e3, #a67c00);
+      margin: 0 auto 30px auto;
+      border-radius: 2px;
+      box-shadow: 0 0 8px #a67c00;
+    }
+    textarea, select {
+      font-family: 'Special Elite', monospace;
+      background: #fef9e7;
+      border: 2px solid #a67c00;
+      border-radius: 12px;
+      padding: 16px 22px;
+      font-size: 1.2rem;
+      width: 100%;
+      box-sizing: border-box;
+      margin-bottom: 22px;
+      box-shadow: inset 3px 3px 6px #fdf6e3;
+      transition: border-color 0.3s ease;
+      resize: vertical;
+    }
+    textarea:focus, select:focus {
+      border-color: #d4af37;
+      outline: none;
+      box-shadow: 0 0 14px #d4af37;
+    }
+    button {
+      font-family: 'Special Elite', monospace;
+      background: linear-gradient(145deg, #d4af37, #a67c00);
+      border: 2px solid #6b4e00;
+      border-radius: 16px;
+      padding: 14px 45px;
+      font-size: 1.3rem;
+      color: #fff8d1;
+      cursor: pointer;
+      box-shadow: 0 5px 12px rgba(166, 124, 0, 0.7), inset 0 -3px 7px rgba(255, 255, 255, 0.35);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+      display: block;
+      margin: 0 auto 10px auto;
+      user-select: none;
+    }
+    button:hover {
+      background: linear-gradient(145deg, #f5d76e, #b28c00);
+      box-shadow: 0 8px 18px rgba(210, 175, 55, 0.9), inset 0 -5px 8px rgba(255, 255, 255, 0.6);
+    }
+    #resultado {
+      margin-top: 22px;
+      padding: 22px;
+      background: #fdf6e3;
+      border: 3px dashed #a67c00;
+      border-radius: 16px;
+      font-size: 1.2rem;
+      min-height: 70px;
+      color: #4b3b2b;
+      box-shadow: inset 3px 3px 10px #f7f1d1;
+      white-space: pre-wrap;
+      text-align: left;
+      user-select: text;
+    }
+    .comentarios ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 24px;
+      text-align: left;
+      max-height: 300px;
+      overflow-y: auto;
+      border: 2px solid #a67c00;
+      border-radius: 12px;
+      background: #fff9e7;
+      box-shadow: inset 2px 2px 8px #f7f1d1;
+    }
+    .comentarios li {
+      background: #fff9e7;
+      border: 1px solid #e0c9a6;
+      padding: 12px 18px;
+      border-radius: 12px;
+      margin: 12px 16px;
+      box-shadow: inset 1px 1px 4px #f7f1d1;
+      font-size: 1rem;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+    @media (max-width: 900px) {
+      .main-flex {
+        flex-direction: column;
+        align-items: center;
+      }
+      .container, .comentarios {
+        max-width: 95vw;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="main-flex">
+    <!-- Traductor -->
+    <div class="container" role="main" aria-label="Traductor Español a Quechua">
+      <h1>RimayWasi</h1>
+      <div class="decorative-line" aria-hidden="true"></div>
+      <textarea id="texto" placeholder="Escribe aquí tu texto..." rows="4" aria-label="Texto a traducir"></textarea>
+      <select id="idioma" aria-label="Seleccionar idioma de traducción">
+        <option value="quechua">Español a Quechua</option>
+        <option value="espanol">Quechua a Español</option>
+      </select>
+      <button onclick="traducir()" aria-label="Botón para traducir">Traducir</button>
+      <div id="resultado" aria-live="polite" aria-atomic="true"></div>
+    </div>
+    <!-- Comentarios -->
+    <section class="comentarios" aria-label="Sección de comentarios">
+      <h2>Comentarios</h2>
+      <div class="decorative-line" aria-hidden="true"></div>
+      <textarea id="nuevoComentario" placeholder="Escribe tu comentario aquí..." rows="3" aria-label="Nuevo comentario"></textarea>
+      <button onclick="agregarComentario()" aria-label="Enviar comentario">Enviar comentario</button>
+      <ul id="listaComentarios" aria-live="polite" aria-atomic="true"></ul>
+    </section>
+  </div>
+
+  <script>
+    // Simulación de traducción (puedes poner tu lógica real aquí)
+    function traducir() {
+      const texto = document.getElementById('texto').value.trim();
+      const resultado = document.getElementById('resultado');
+      if (!texto) {
+        resultado.textContent = "Por favor, escribe algo para traducir.";
+        return;
+      }
+      resultado.textContent = "Traducción simulada: " + texto;
+    }
+
+    // Función para agregar comentarios
+    function agregarComentario() {
+      const textarea = document.getElementById('nuevoComentario');
+      const texto = textarea.value.trim();
+      if (!texto) {
+        alert("Por favor, escribe un comentario.");
+        return;
+      }
+      const lista = document.getElementById('listaComentarios');
+      const nuevoItem = document.createElement('li');
+      nuevoItem.textContent = texto;
+      lista.appendChild(nuevoItem);
+      textarea.value = "";
+      textarea.focus();
+    }
+  </script>
+</body>
+</html>
+
+
+  <script>
+
+    const diccionario = {
+  "abajo": ["uray", "ukhu"],
+  "abrazar": ["marq'ay", "uqllay"],
+  "abrir": ["kichay"],
+  "agarrar": ["hap'iy", "chaskiy"],
+  "acercarse": ["chimpay", "asuykuy", "qayllachay"],
+  "amanecer": ["illariy", "paqariy", "achikyay"],
+  "amar": ["munay", "khuyay", "waylluy"],
+  "querer": ["munay", "khuyay", "waylluy"],
+  "aplaudir": ["t'aqllakuy"],
+  "amasar": ["qvapiy", "ñatuy"],
+  "ayudar": ["yanapay"],
+  "aprender": ["yachay", "hap'iy"],
+  "amigo": ["masi", "wawqi", "ñaña"],
+  "compañero": ["masi", "wawqi", "ñaña"],
+  "agua": ["unu", "yaku"],
+  "anciano": ["machu", "yuyaq", "machula"],
+  "anciana": ["paya", "yuyaq", "mamaku"],
+  "alumno": ["yachakuq"],
+  "amarillo": ["q'illu"],
+  "alto": ["sayaynin", "hatun"],
+  "altura": ["sayaynin", "hatun"],
+  "adelante": ["nawpaq"],
+  "antes": ["qayna"],
+  "adivinanza": ["watuchiy"],
+  "apagar fuego": ["upichuy", "chhachu"],
+  "apartar": ["anchhuy"],
+  "apedrear": ["ch'aqiy"],
+  "apoderarse": ["kaqnichakuy"],
+  "alumbrar": ["k'anchay"],
+  "brillar": ["k'anchay"],
+  "agradecer": ["añaychay", "riqsikuy"],
+  "adorar": ["much'ay"],
+  "aplanar": ["pampachay"],
+  "alegrar": ["kusikuy", "q'uchukuy", "raymichay"],
+  "festejar": ["kusikuy", "q'uchukuy", "raymichay"],
+  "agitar": ["chhapchiy", "thalay"],
+  "aumentar": ["miray", "yapay"],
+  "alejarse": ["ayqiy"],
+  "alejar": ["anchhuy", "karunchay"],
+  "cabeza": ["uma"],
+  "cerrar": ["wichq'ay"],
+  "cocinar": ["wayk'uy", "yanuy"],
+  "coger": ["hap'iy"],
+  "chancar": ["ch'aqiy"],
+  "chupar": ["ch'ungay"],
+  "colar": ["ch'umay", "suysuy"],
+  "comer": ["mikhuy"],
+  "comprar": ["rantiy"],
+  "compañero(a)": ["masi", "wawqi", "ñaña"],
+  "comunidad": ["ayllu"],
+  "conducir": ["pusay", "aysay"],
+  "conocer": ["riqsiy"],
+  "conquistar": ["atipay", "llalliy"],
+  "conversar": ["rimanakuy", "rimay"],
+  "dialogar": ["rimanakuy", "rimay"],
+  "convidar": ["quy", "mallichiy"],
+  "convivir": ["phasi"],
+  "corazón": ["sunqu"],
+  "correcto": ["ch'uwiy", "p'istuy"],
+  "correr": ["phaway"],
+  "volar": ["phaway"],
+  "baba": ["llawsa"],
+  "flema": ["llawsa"],
+  "barbechar": ["chakmay", "yapuy"],
+  "roturar": ["chakmay", "yapuy"],
+  "bailar": ["tusuy"],
+  "bajar": ["uraykuy"],
+  "barrer": ["pichay"],
+  "borrar": ["pichay"],
+  "limpiar": ["pichay"],
+  "batán": ["maran"],
+  "batido de quinua": ["p'isqi"],
+  "batir": ["qaywiy"],
+  "borde": ["pata", "muyuriq"],
+  "orilla": ["pata", "muyuriq"],
+  "bebé": ["wawa"],
+  "bosque": ["sach'a sach'a"],
+  "beber": ["upyay", "ch'unqay"],
+  "tomar": ["upyay", "ch'unqay"],
+  "bonito": ["munay"],
+  "bombo": ["wank'ar"],
+  "bolsa grande": ["wayaqa"],
+  "talega": ["wayaqa"],
+  "bóñigas ovaladas": ["taqya", "uchha"],
+  "batea de mate": ["angara"],
+  "bayeta": ["wayita"], "él": ["pay"],
+  "ella": ["pay"],
+  "él mismo": ["kikin"],
+  "éste": ["kay"],
+  "ésta": ["kay"],
+  "este": ["kay"],
+  "ese": ["chay"],
+  "esa": ["chay"],
+  "entonces": ["hinaqa"],
+  "echar": ["hich'ay", "talliy", "wisch'uy"],
+  "echarse de cúbito ventral": ["thallay"],
+  "engañar": ["yukay", "pantachiy"],
+  "embarazada": ["unquq", "chichu"],
+  "preñada": ["unquq", "chichu"],
+  "entrar": ["yaykuy"],
+  "enojado": ["phiña"],
+  "enviar": ["kachay"],
+  "enviar encomienda": ["suchiy"],
+  "empujar": ["tanqay"],
+  "envidia": ["ch'ikikuy"],
+  "envidiar": ["ch'ikikuy"],
+  "envolver cuerpos": ["ch'uwiy"],
+  "época": ["mita"],
+  "tiempo": ["mita"],
+  "encuentro": ["tinkuy", "tarinakuy", "tupay"],
+  "equivocarse": ["pantay"],
+  "errar": ["pantay"],
+  "enemigo": ["awqa"],
+  "energía": ["kallpa"],
+  "enfermedad": ["unquy"],
+  "enfermero": ["hampikuq"],
+  "esconder": ["pakay"],
+  "escoger": ["akllay", "pallay"],
+  "seleccionar": ["akllay", "pallay"],
+  "escribir": ["qillqay"],
+  "escuela": ["yachana wasi"],
+  "escupir": ["thuqay"],
+  "esputo": ["thuqay"],
+  "esperar": ["suyay"],
+  "esperanza": ["suyapakuy"],
+  "espíritu": ["nuna"],
+  "esposo": ["qusa"],
+  "extender": ["mast'ay"],
+  "extraviar": ["chinkay"],
+  "decir": ["niy", "rimay"],
+  "hablar": ["niy", "rimay"],
+  "dedo": ["ruk'ana"],
+  "dejar": ["saqiy"],
+  "degustar": ["malliy"],
+  "defender": ["amachay", "hark'ay"],
+  "demenuzar": ["khakuy"],
+  "desmenuzar a golpes": ["q'asuy", "maruy", "k'upay"],
+  "detener": ["hark'ay", "sayachiy"],
+  "detenerse": ["sayay"],
+  "devolver": ["kutichiy"],
+  "día": ["p'unchaw"],
+  "demasiado": ["ancha", "sinchi", "achka"],
+  "diablo": ["supay", "saqra"],
+  "dentro": ["ukhu"],
+  "interior": ["ukhu"],
+  "diálogo": ["rimanakuy"],
+  "asamblea": ["rimanakuy"],
+  "dibujar": ["siq'iy"],
+  "dientes": ["kiru"],
+  "descubrir": ["kamay", "tariy"],
+  "desatar": ["paskay"],
+  "deshierbar": ["quray"],
+  "disentería": ["kursus unquy"],
+  "dios tutelar": ["apu"],
+  "discutir": ["ch'aqway"],
+  "dolor": ["nanay"],
+  "dónde": ["may", "maypi"],
+  "dormir": ["puñuy"],
+  "dulce": ["misk'i"],
+  "caramelo": ["misk'i"]["aranway"],
+  "faja": ["chumpi"],
+  "correa": ["chumpi"],
+  "fortalecer": ["kallpachay"],
+  "fósil": ["rumiyasqa"],
+  "fastidiarse": ["amikuy"],
+  "fractura": ["p'akisqa"],
+  "quebrado": ["p'akisqa"],
+  "freír": ["thiqtly"],
+  "feroz": ["manchakuy"],
+  "frente": ["p'unchaw"],
+  "festejar": ["kusikuy", "raymichay"],
+  "fruta": ["misk'i ruru"],
+  "fiesta": ["raymi", "kusikuy"],
+  "ritual": ["raymi", "kusikuy"],
+  "fuego": ["nina"],
+  "fuera": ["hawa"],
+  "fuerza": ["kallpa"],
+  "fundar": ["paqarichiy", "kamay", "wallpay"],
+  "crear": ["paqarichiy", "kamay", "wallpay"],
+  "flauta": ["pinkullu"],
+  "quena": ["pinkullu"],
+  "flauta de madera": ["tarqa"],
+  "flauta de pan": ["antara", "siku"],
+  "zampoña": ["antara", "siku"],
+  "flor": ["t'ika", "wayta", "sisa"],
+  "forraje": ["q'achu"],
+  "hierba tierna": ["q'achu"],
+  "gallina": ["wallpa"],
+  "gallo": ["k'anka"],
+  "ganado": ["uywa"],
+  "ganar": ["atipay"],
+  "vencer": ["atipay"],
+  "conquistar": ["atipay"],
+  "germinar": ["chvichiy", "phuturiy"],
+  "brotar": ["chvichiy", "phuturiy"],
+  "gente": ["runa"],
+  "persona": ["runa"],
+  "hombre": ["runa"],
+  "gato": ["misi"],
+  "gato montés": ["titi misi", "usqullu"],
+  "gavilán": ["waman", "anka"],
+  "halcón": ["waman", "anka"],
+  "gaviota": ["qillwa"],
+  "glúteo": ["siki"],
+  "golpear": ["magay", "takay"],
+  "golpear en batán": ["chamqay"],
+  "golpear terrones": ["maruy", "q'asuy"],
+  "goloso": ["hillu"],
+  "gordo": ["wira", "rakhu runa"],
+  "gordura": ["wira", "rakhu runa"],
+  "granadilla": ["apinquya"],
+  "granizo": ["chikchi"],
+  "granizada": ["chikchi"],
+  "granizar": ["chikchiy"],
+  "grande": ["hatun"],
+  "alto": ["hatun"],
+  "gris": ["ch'iqchi", "uqi"],
+  "gritar": ["qapariy"],
+  "grueso": ["rakhu"],
+  "grupo": ["huñuy", "tantay", "t'aqa"],
+  "reunir": ["huñuy", "tantay", "t'aqa"],
+  "guardar": ["waqaychay", "churay"],
+  "guiar": ["pusay"],
+  "acompañar": ["pusay"],
+  "hacer girar": ["maywiy"],
+  "halar": ["aysay"],
+  "hombre": ["runa", "qhari"],
+  "hombro": ["rikra"],
+  "halcón": ["waman", "anka"],
+  "hambre": ["yarqay"],
+  "hartarse": ["amikuy"],
+  "hastiarse": ["amikuy"],
+  "hoja": ["raphi"],
+  "hondo": ["p'ukru"],
+  "hondonada": ["p'ukru"],
+  "cóncavo": ["p'ukru"],
+  "hongo comestible": ["k'allampa", "quncha"],
+  "harina": ["hak'u", "kuta"],
+  "harinoso": ["hak'u", "kuta"],
+  "hormiga": ["sisi"],
+  "hoy": ["kunan"],
+  "ahora": ["kunan"],
+  "heces fecales": ["aka"],
+  "hechicero": ["layqa"],
+  "helada": ["qasa"],
+  "huella": ["yupi"],
+  "huérfano": ["wakcha"],
+  "hueso": ["tullu"],
+  "herida": ["k'iri"],
+  "llaga": ["k'iri"],
+  "huevo": ["runtu"],
+  "óvulo": ["runtu"],
+  "hervir": ["t'impuy", "chhalichay"],
+  "hermano del varón": ["wawqi"],
+  "hermana de la mujer": ["ñaña"],
+  "huir": ["ayqiy", "chinkay", "k'itakuy"],
+  "hilar": ["puchkay"],
+  "humo": ["q'usñi"],
+  "idéntico": ["kikin"],
+  "identificar": ["kikinchay", "tariy"],
+  "intercambiar": ["chhalay"],
+  "igualar": ["paqtachay"],
+  "imaginarse": ["chaninchay", "kuskachay"],
+  "intestinos": ["ch'unchull"],
+  "inventar": ["yuyaychakuy"],
+  "invitar": ["mink'akuy"],
+  "ir": ["riy", "puriy"],
+  "caminar": ["riy", "puriy"],
+  "incendiar": ["kañay", "ruphachiy"],
+  "inocente": ["llumpaq", "mana huchayuq"],
+  "insultar": ["umayuq"],
+  "jaguar": ["uturunku"],
+  "jalar": ["aysay", "chutay"],
+  "joven": ["sipas", "p'asña", "wayna", "maqt'a"],
+  "muchacha": ["sipas", "p'asña"],
+  "muchacho": ["wayna", "maqt'a"],
+  "jugar": ["pukllay"],
+  "practicar deporte": ["pukllay"],
+  "juntar": ["huñuy", "tantay"],
+  "reunir": ["huñuy", "tantay"],
+  "juntarse": ["k'askay", "ratakuy"],
+  "labios": ["wirp'a"],
+  "labrar en piedra": ["ch'iquy"],
+  "ladrar": ["ch'iya"],
+  "ladrido": ["ch'iya"],
+  "lago": ["qucha"],
+  "laguna": ["qucha"],
+  "lágrima": ["wiqi", "waqay"],
+  "lamer": ["manya"],
+  "lanzar": ["wisch'uy"],
+  "arrojar": ["wisch'uy"],
+  "lápiz": ["qillqana k'ullucha"],
+  "laringue": ["tunqur"],
+  "lavar cosas": ["maqchiy"],
+  "lavar manos o pies": ["mayllay"],
+  "lavar ropa": ["t'aqsay"],
+  "lavarse la cara": ["uphakuy"],
+  "leer": ["nawinchay"],
+  "lejos": ["karu"],
+  "lengua": ["qallu"],
+  "lengua oral": ["rimasqa simi"],
+  "levantar": ["huqariy"],
+  "levantarse": ["hatariy"],
+  "rebelarse": ["hatariy"],
+  "liberar": ["qispichiy", "iluqsiy"],
+  "perdonar": ["qispichiy", "iluqsiy"],
+  "lindo": ["munay"],
+  "limpiar": ["pichay", "ch'uyanchay"],
+  "borrar": ["pichay", "ch'uyanchay"],
+  "liso": ["lluchk'a"],
+  "resbaloso": ["lluchk'a"],
+  "listo": ["k'uchi"],
+  "vivaracho": ["k'uchi"],
+  "llevar": ["apay"],
+  "llevar bajo el sobaco": ["lluk'iy"],
+  "llorar": ["waqay"],
+  "lluvia": ["para"],
+  "lograr": ["atipay", "tariy"],
+  "luciérnaga": ["chukcha k’utu", "q’ara kuru"],
+  "macho": ["urqu"],
+  "machucar": ["chamqay"],
+  "madera": ["k’ullu"],
+  "madre": ["mama"],
+  "mamá": ["mama"],
+  "madurar": ["puquy", "paruyay"],
+  "maíz": ["sara"],
+  "maíz cocinado y seco": ["chuchuqa"],
+  "maíz sancochado": ["mut’i"],
+  "maíz tostado": ["hamk’a", "kamcha"],
+  "malaria": ["chukchu"],
+  "terciana": ["chukchu"],
+  "maldecir": ["nakay"],
+  "malvado": ["millay"],
+  "manantial": ["pukyu"],
+  "manchado": ["allqa", "ch’iqchisqa"],
+  "mandar": ["kachay", "apachiy"],
+  "maní": ["inchik"],
+  "mano": ["maki"],
+  "mano del batán": ["tunaw"],
+  "mano del mortero": ["qulluta"],
+  "manosear": ["llamkhay", "q’apiy"],
+  "matrimonio": ["masachakuy"],
+  "mayor": ["kuraq"],
+  "mear": ["hisp’ay"],
+  "orinar": ["hisp’ay"],
+  "médico": ["hampikuq"],
+  "médula": ["chillina"],
+  "tuétano": ["chillina"],
+  "memoria": ["yuyay"],
+  "menor en edad": ["sullk’a"],
+  "menos": ["pisi", "aslla"],
+  "menospreciar": ["k’umuchiy", "allquchakuy"],
+  "mariposa": ["pillpintu"],
+  "nacer": ["paqariy"],
+  "no (negativo)": ["mana"],
+  "no (prohibitivo)": ["ama"],
+  "nadar": ["wayt’ay", "tuytuy"],
+  "flotar": ["wayt’ay", "tuytuy"],
+  "nariz": ["sinqa"],
+  "noche": ["tuta"],
+  "nalgas": ["siki"],
+  "niña": ["p’asñacha", "irqi"],
+  "niño": ["maqt’acha", "irqi"],
+  "nieto": ["willka", "hawacha"],
+  "nieta": ["willka", "hawacha"],
+  "nuevo": ["musuq"],
+  "nueva": ["musuq"],
+  "nube": ["phuyu"],
+  "nevar": ["rit’iy"],
+  "nudo": ["khipu", "muqu"],
+  "obedecer": ["kasukuy", "uyariy"],
+  "obediencia": ["kasukuy", "uyariy"],
+  "observar": ["rikuy", "qhaway"],
+  "oír": ["uyariy"],
+  "escuchar": ["uyariy"],
+  "oca": ["uqa"],
+  "tubérculo": ["uqa"],
+  "ojos": ["nawi"],
+  "océano": ["lamar", "mama qucha"],
+  "ocho": ["pusaq"],
+  "olla": ["manka"],
+  "olor": ["q’apay"],
+  "ombligo": ["pupu"],
+  "orar": ["mañakuy"],
+  "oso": ["ukukuy", "ukumari"],
+  "otro": ["huk", "wak"],
+  "orejas": ["rinri"],
+  "oro": ["quri"],
+  "quebrada": ["wayq’u"],
+  "quemar": ["ruphachiy", "kañay"],
+  "quena": ["qina"],
+  "querido": ["munasqan", "inka"],
+  "querida": ["munasqan", "inka"],
+  "queso": ["kisu"],
+  "qué": ["ima"],
+  "quién": ["pi"],
+  "raíz": ["saphi"],
+  "rama": ["k'allma"],
+  "rana": ["k'ayra"],
+  "rápido": ["utqay"],
+  "raspar": ["thupay", "ñañuyachiy", "k’isuy"],
+  "ratón": ["huk’ucha"],
+  "rayo": ["illapa"],
+  "fenómeno": ["illapa"],
+  "rechazar": ["kutipakuy", "hatariy"],
+  "rebelarse": ["kutipakuy", "hatariy"],
+  "recibir": ["chaskiy"],
+  "recoger": ["pallay"],
+  "cosechar": ["pallay"],
+  "reír": ["asiy"],
+  "región geográfica": ["suyu"],
+  "regresar": ["kutiy"],
+  "rey": ["inka"],
+  "reina": ["quya"],
+  "río": ["mayu"],
+  "robar": ["suway", "suwakuy"],
+  "romper": ["k’utuy", "p’akiy", "chhalluy"],
+  "rojo": ["puka"],
+  "roja": ["puka"],
+  "resfriado": ["rumarisu", "chhulli unquy"],
+  "respirar": ["samay"],
+  "resucitar": ["kawsariy"],
+  "resultado": ["lluqsisqan", "tukuchaynin"],
+  "roturar": ["chakmay", "yapuy"],
+  "barbechar": ["chakmay", "yapuy"],
+  "rueca": ["puchka"],
+  "huso": ["puchka"],
+  "retoñar": ["kawsariy"],
+  "sacar": ["hurquy"],
+  "sacudir": ["chhapchiy", "thalay"],
+  "salir": ["lluqsiy"],
+  "saltar": ["p'itay", "pinkiy"],
+  "saludar": ["napaykuy"],
+  "sembrar": ["tarpuy", "t'akay"],
+  "cultivar": ["tarpuy", "t'akay"],
+  "seleccionar": ["akllay", "pallay"],
+  "servir comida": ["qaray"],
+  "silenciar": ["ch'inyachiy"],
+  "soasar": ["harwiy", "paruyachiy"],
+  "soltar": ["kichay", "kachariy"],
+  "solucionar": ["ch'uyanchay"],
+  "sufrir": ["muchuy", "ñak'ariy"],
+  "soplar": ["phukuy"],
+  "subir": ["siqay", "wichay"],
+  "superar": ["atipay"],
+  "suplicar": ["mink'akuy"],
+  "suspirar": ["anchiy", "llakikuy"],
+  "tapar": ["kirpay"],
+  "tajar": ["khallay"],
+  "templar": ["khatatatay"], // Temblar
+  "temblar": ["khatatatay"],
+  "tender": ["mast'ay"],
+  "teñir": ["tullpuy"],
+  "tapar (tapa de olla)": ["kirpana"],
+  "tributar": ["hayway"],
+  "trillar": ["iray"],
+  "trabajar": ["llamk'ay", "ruray"],
+  "tragar": ["mikhuy", "rakray", "millp'uy"],
+  "trasladar": ["astay"],
+  "tejer en telar": ["away"],
+  "tejer en palitos": ["ruray", "wiq'ay"],
+  "toser": ["uhuy"],
+  "tumbar": ["kumpay", "urmachiy"],
+  "tostar": ["hamk'ay", "kamchay"],
+  "tocar": ["llamiy", "llamkhay"],
+  "tocar (sonido o música)": ["llamiy", "llamkhay"],
+  "torcer con mano": ["k'uyuy"],
+  "torcer en rueca": ["k'antiy"],
+  "torcer lana en palito": ["mismiy"],
+  "trenzar": ["simp'ay"],
+  "tropezar": ["mitk'ay"],
+  "trocar": ["chhalay"],
+  "trama": ["mini"],
+  "tiempo": ["pacha"],
+  "espacio": ["pacha"],
+  "terciana": ["chukchu"],
+  "tristeza": ["llaki"],
+  "tiznado": ["qhistichasqa"],
+  "tizón": ["t'uqpina"],
+  "nariz": ["sinqa"],
+  "boca": ["simi"],
+  "lengua": ["qallu"],
+  "oreja": ["ninri"],
+  "cara": ["uya"],
+  "ojo": ["ñawi"],
+  "cuello": ["kunka"],
+  "cabello": ["chukcha"],
+  "hombro": ["rikra"],
+  "pecho": ["sunqu"],
+  "codo": ["mukri"],
+  "mano": ["maki"],
+  "rodilla": ["qunquri"],
+  "cabeza": ["uma"],
+  "uno": ["huk"],
+  "dos": ["iskay"],
+  "tres": ["kimsa"],
+  "cuatro": ["tawa"],
+  "cinco": ["pichqa"],
+  "seis": ["suqta"],
+  "siete": ["qanchis"],
+  "ocho": ["pusaq"],
+  "nueve": ["isqun"],
+  "diez": ["chunka"],
+  "úlcera labial": ["lliqti"],
+  "uñas": ["sillu"],
+  "un": ["huk", "ch'ulla", "sapallan"],
+  "uno": ["huk", "ch'ulla", "sapallan"],
+  "una": ["huk", "ch'ulla", "sapallan"],
+  "untar": ["hawiy", "ilusiy", "qhaquy"],
+  "urdir para tejer": ["allwiy"],
+  "uretra": ["hisp'ana"],
+  "usado": ["mawk'a", "thanta"],
+  "vida": ["kawsay"],
+  "vivir": ["kawsay"],
+  "vaciar": ["hich'ay", "ch'usaqyachiy", "talliy"],
+  "volar": ["phaway"],
+  "correr": ["phaway"],
+  "vencer": ["llalliy", "atipay"],
+  "volver": ["kutiy"],
+  "ver": ["rikuy", "qhaway"],
+  "venir": ["hamuy"],
+  "vitorear": ["haylliy"],
+  "vivas": ["haylli"],
+  "gritar": ["haylli"],
+  "vivaracho": ["k'uchi"],
+  "vivo": ["k'uchi"],
+  "listo": ["k'uchi"],
+  "vencedor": ["atipaq"],
+  "volear pelota": ["t'aqllay"],
+  "verdad": ["chiqan"],
+  "vida": ["kawsay"],
+  "vivir": ["kawsay"],
+  "vaciar": ["hich'ay", "ch'usaqyachiy", "talliy"],
+  "volar": ["phaway"],
+  "correr": ["phaway"],
+  "vencer": ["llalliy", "atipay"],
+  "volver": ["kutiy"],
+  "ver": ["rikuy", "qhaway"],
+  "venir": ["hamuy"],
+  "vitorear": ["haylliy"],
+  "vivas": ["haylli"],
+  "gritar": ["haylli"],
+  "vivaracho": ["k'uchi"],
+  "vivo": ["k'uchi"],
+  "listo": ["k'uchi"],
+  "vencedor": ["atipaq"],
+  "volear pelota": ["t'aqllay"],
+  "verdad": ["chiqan"],
+  "yerno": ["qatay"],
+  "yeso": ["pachas"],
+  "yuca": ["rumu", "yuka"],
+  "yunta": ["masa"],
+  "zampoña": ["antara", "siku"],
+  "zancudo": ["wanwa"],
+  "zarigüeya": ["unkaka"],
+  "zarzaparrilla": ["llaqi ilaqi"],
+  "zorrino": ["añas"],
+  "zorro": ["atuq"],
+  "zurdo": ["lluq'i"],
+  "adiós" : "sumaqllay",
+  "adiós": ["sumaqllay"],
+  "gracias": ["añay"],
+  "mamá": ["mama"],
+  "papá": ["tayta"],
+  "agua": ["yaku"],
+  "sol": ["inti"],
+  "luna": ["killa"],
+  "amigo": ["masi"],
+  "comida": ["mikhuna"],
+  "casa": ["wasi"],
+  "perro": ["allqu"],
+  "gato": ["misi"],
+  "niño": ["wawa"],
+  "camino": ["ñan"],
+  "tierra": ["pacha"],
+  "fuego": ["nina"],
+  "montaña": ["urqu"],
+  "flor": ["k'uychi"],
+  "hola": ["rimay"],
+  "buenos días": ["allin punchaw"],
+  "buenas tardes": ["allin ch'isi"],
+  "buenas noches": ["allin tuta"],
+  "por favor": ["ama hina"],
+  "bien": ["allin"],
+  "mal": ["mana allinchu"],
+  "¿cómo estás?": ["imaynalla kanki?"],
+  "muy bien": ["aswan allin"],
+  "hablar": ["rimay"],
+  "comer": ["mikhuy"],
+  "beber": ["miyuy"],
+  "caminar": ["puriy"],
+  "venir": ["riqsiy"],
+  "ver": ["rikuy"],
+  "escuchar": ["yachay"],
+  "dormir": ["puñuy"],
+  "trabajar": ["llank'ay"],
+  "amar": ["munay"],
+  "sentir": ["mikhuy"],
+  "dar": ["mikhuy"],
+  "querer": ["munay"],
+  "decir": ["rimay"],
+  "vivir": ["kawsay"],
+  "escribir": ["qillqa"],
+  "leer": ["ñawiriy"],
+  "cantar": ["taki"],
+  "feliz": ["kusikuy"],
+  "zurdo": ["lluq'i"],
+  "derecho": ["paña"],
+  "izquierda": ["lluq'i"],
+  "derecha": ["paña"],
+  "leer": ["ñawiy", "ñawinchay"],
+  "escribir": ["qillqay"],
+  "estudiar": ["yachakuy"],
+  "aprender": ["yachay"],
+  "enseñar": ["yachachiy"],
+  "preguntar": ["tapuy"],
+  "responder": ["kutichiy"],
+  "escuchar": ["uyariy"],
+  "hablar": ["rimay", "rimanakuy"],
+  "explicar": ["nirqachiy", "riqsichiy"],
+  "repetir": ["kutiy", "kutichiy"],
+  "memorizar": ["yuyarisqa kay", "yuyaychay"],
+  "contar números": ["yupay"],
+  "sumar": ["miray", "yapay"],
+  "restar": ["qichuy"],
+  "participar": ["haykuy", "tinkuy"],
+  "trabajar": ["llank'ay"],
+  "jugar": ["pukllay"],
+  "dibujar": ["siq'iy"],
+  "pintar": ["llimp'iy"],
+  "abrir cuaderno": ["qillqana kichay"],
+  "cerrar cuaderno": ["qillqana wichq'ay"],
+  "subrayar": ["suyru qillqay"],
+  "borrar": ["pichay"],
+  "ordenar": ["kamachiy", "suyuchiy"],
+  "organizar": ["huñuy", "suyuchiy"],
+  "limpiar": ["pichay"],
+  "entrar al salón": ["yachana wasiman yaykuy"],
+  "salir del salón": ["yachana wasimanta lluqsiy"],
+  "llegar": ["chayamuy"],
+  "salir": ["lluqsiy"],
+  "pensar": ["yuyay"],
+  "recordar": ["yuyariy"],
+  "olvidar": ["qonqay"],
+  "prestar": ["manakuy", "quy"],
+  "devolver": ["kutichiy"],
+  "esperar": ["suyay"],
+  "ayudar": ["yanapay"],
+  "corregir": ["allinchay", "ch'uwiy"],
+  "evaluar": ["tupay", "ch'iqnipay"],
+  "leer en voz alta": ["qhapariy ñawiy"],
+  "subir": ["wichqay", "hanaqman risqay"],
+  "bajar": ["uraykuy"],
+  "sentarse": ["tiyay"],
+  "levantarse": ["sayariy"],
+  "dormir": ["puñuy"],
+  "descansar": ["samay"],
+  "alimentarse": ["mikhuy"],
+  "escribir tarea": ["lliwnata qillqay"],
+  "revisar cuaderno": ["qillqana qhaway"]
+
+
+    }
+// Diccionario de sufijos personales en quechua (para verbos)
+const personas = {
+  "yo": { sufijo: "ni" },
+  "tu": { sufijo: "nki" },
+  "tú": { sufijo: "nki" },
+  "el": { sufijo: "n" },
+  "él": { sufijo: "n" },
+  "ella": { sufijo: "n" },
+  "nosotros": { sufijo: "nchik" },
+  "ustedes": { sufijo: "nkichik" },
+  "ellos": { sufijo: "nku" },
+  "ellas": { sufijo: "nku" }
+};
+
+// Diccionario de raíces verbales y palabras simples en quechua
+const raices = {
+  "comer": "mikhu",
+  "vivir": "kawsay",
+  "caminar": "puri",
+  "decir": "ni",
+  "beber": "upya",
+  "escribir": "qillqa",
+  "leer": "ñawiriy",
+  "cantar": "taki",
+  "trabajar": "llank'a",
+  "dormir": "puñu",
+  "agua": "yaku",
+  "sol": "inti",
+  "tierra": "pacha",
+  "feliz": "kusikuy",
+  "niño": "wawa",
+  "leer": "ñawiriy",
+"escribir": "qillqay",
+"estudiar": "yachakuy",
+"aprender": "yachay",
+"enseñar": "yachachiy",
+"hablar": "rimay",
+"escuchar": "uyariy",
+"preguntar": "tapuy",
+"responder": "kutichiy",
+"explicar": "nirqachiy",
+"repasar": "kutichiy",
+"memorizar": "yuyaychay",
+"pensar": "yuyay",
+"recordar": "yuyariy",
+"olvidar": "qonqay",
+"contar": "yupay",
+"sumar": "miray",
+"restar": "qichuy",
+"jugar": "pukllay",
+"dibujar": "siq'iy",
+"pintar": "llimp'iy",
+"borrar": "pichay",
+"ordenar": "suyuchiy",
+"organizar": "huñuy",
+"entrar": "yaykuy",
+"salir": "lluqsiy",
+"llegar": "chayamuy",
+"sentarse": "tiyay",
+"levantarse": "sayariy",
+"descansar": "samay",
+"preguntar": "tapuy",
+"participar": "tinkuy",
+"ayudar": "yanapay",
+"corregir": "allinchay"
+
+};
+
+// Diccionario de conjugaciones español -> infinitivo
+const conjugaciones = {
+  "como": "comer",
+  "comes": "comer",
+  "come": "comer",
+  "comemos": "comer",
+  "comen": "comer",
+  "vivo": "vivir",
+  "vives": "vivir",
+  "vive": "vivir",
+  "vivimos": "vivir",
+  "viven": "vivir",
+  "camino": "caminar",
+  "caminas": "caminar",
+  "camina": "caminar",
+  "caminamos": "caminar",
+  "caminan": "caminar",
+  "digo": "decir",
+  "dices": "decir",
+  "dice": "decir",
+  "decimos": "decir",
+  "dicen": "decir",
+  "bebo": "beber",
+  "bebes": "beber",
+  "bebe": "beber",
+  "bebemos": "beber",
+  "beben": "beber",
+  "escribo": "escribir",
+  "escribes": "escribir",
+  "escribe": "escribir",
+  "escribimos": "escribir",
+  "escriben": "escribir",
+  "leo": "leer",
+  "lees": "leer",
+  "lee": "leer",
+  "leemos": "leer",
+  "leen": "leer",
+  "canto": "cantar",
+  "cantas": "cantar",
+  "canta": "cantar",
+  "cantamos": "cantar",
+  "cantan": "cantar",
+  "trabajo": "trabajar",
+  "trabajas": "trabajar",
+  "trabaja": "trabajar",
+  "trabajamos": "trabajar",
+  "trabajan": "trabajar",
+  "duermo": "dormir",
+  "duermes": "dormir",
+  "duerme": "dormir",
+  "dormimos": "dormir",
+  "duermen": "dormir",
+  "estudio": "estudiar",
+"estudias": "estudiar",
+"estudia": "estudiar",
+"estudiamos": "estudiar",
+"estudian": "estudiar",
+
+"aprendo": "aprender",
+"aprendes": "aprender",
+"aprende": "aprender",
+"aprendemos": "aprender",
+"aprenden": "aprender",
+
+"enseño": "enseñar",
+"enseñas": "enseñar",
+"enseña": "enseñar",
+"enseñamos": "enseñar",
+"enseñan": "enseñar",
+
+"hablo": "hablar",
+"hablas": "hablar",
+"habla": "hablar",
+"hablamos": "hablar",
+"hablan": "hablar",
+
+"escucho": "escuchar",
+"escuchas": "escuchar",
+"escucha": "escuchar",
+"escuchamos": "escuchar",
+"escuchan": "escuchar",
+
+"pregunto": "preguntar",
+"preguntas": "preguntar",
+"pregunta": "preguntar",
+"preguntamos": "preguntar",
+"preguntan": "preguntar",
+
+"respondo": "responder",
+"respondes": "responder",
+"responde": "responder",
+"respondemos": "responder",
+"responden": "responder"
+
+};
+
+// Diccionario de pronombres español -> quechua
+const pronombres = {
+  "yo": "ñuqa",
+  "tu": "qam",
+  "tú": "qam",
+  "el": "pay",
+  "él": "pay",
+  "ella": "pay",
+  "nosotros": "ñuqanchik",
+  "ustedes": "qamkuna",
+  "ellos": "paykuna",
+  "ellas": "paykuna"
+};
+function quitarTildes(texto) {
+      return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function traducir() {
+      let texto = document.getElementById('texto').value.toLowerCase();
+      texto = quitarTildes(texto);
+      texto = texto.replace(/[.,;:!?¿¡]/g, '').trim();
+      const idioma = document.getElementById('idioma').value;
+      let resultado = '';
+
+      if (texto === '') {
+        resultado = 'Por favor, escribe algo para traducir.';
+        document.getElementById('resultado').textContent = resultado;
+        return;
+      }
+
+      const palabras = texto.split(/\s+/);
+
+      if (idioma === "quechua") {
+        // Caso: palabra suelta
+        if (palabras.length === 1) {
+          const palabra = palabras[0];
+          if (diccionario[palabra]) {
+            resultado = diccionario[palabra].join(', ');
+            document.getElementById('resultado').textContent = resultado;
+            return;
+          }
+          if (raices[palabra]) {
+            resultado = raices[palabra];
+            document.getElementById('resultado').textContent = resultado;
+            return;
+          }
+          resultado = "Traducción no encontrada.";
+          document.getElementById('resultado').textContent = resultado;
+          return;
+        }
+
+        // Caso: frase pronombre + verbo
+        if (palabras.length === 2 && personas[palabras[0]]) {
+          const pronombreEsp = palabras[0];
+          let verboEsp = palabras[1];
+
+          // Si el verbo está conjugado, lo pasamos al infinitivo
+          if (conjugaciones[verboEsp]) {
+            verboEsp = conjugaciones[verboEsp];
+          }
+
+          if (raices[verboEsp]) {
+            const pronombreQuechua = pronombres[pronombreEsp];
+            const raizQuechua = raices[verboEsp];
+            const sufijo = personas[pronombreEsp].sufijo;
+            const verboQuechua = raizQuechua + sufijo;
+            resultado = `${pronombreQuechua} ${verboQuechua}`;
+            document.getElementById('resultado').textContent = resultado;
+            return;
+          }
+        }
+
+        resultado = "No se encontró traducción o formato incorrecto.";
+        document.getElementById('resultado').textContent = resultado;
+        return;
+      }
+
+      // Si el idioma es quechua a español (búsqueda inversa, solo palabra suelta)
+      if (idioma === "espanol") {
+        // Buscar en diccionario general
+        let encontrado = null;
+        for (const [esp, queArr] of Object.entries(diccionario)) {
+          if (queArr.map(q => quitarTildes(q)).includes(texto)) {
+            encontrado = esp;
+            break;
+          }
+        }
+        resultado = encontrado ? encontrado : "Traducción no encontrada.";
+        document.getElementById('resultado').textContent = resultado;
+        return;
+      }
+    }
+    
+  </script>
+</body>
+</html>
+<body>
+  
+    
